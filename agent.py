@@ -7,7 +7,7 @@ import operator
 import os
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any
 
 from dotenv import load_dotenv
@@ -27,6 +27,7 @@ You are a helpful assistant with tools.
 Use the web search tool when the user asks for facts, current information,
 people, companies, news, prices, docs, or anything that may need lookup.
 Use the datetime tool when the user asks for the current date, time, today, or now.
+Use the days-between tool when the user asks how many days separate two dates.
 Use the calculator for arithmetic.
 
 After a tool call, answer clearly and briefly. Include sources when the web search
@@ -88,6 +89,22 @@ def get_system_datetime() -> str:
 
 
 @tool
+def days_between(start_date: str, end_date: str) -> str:
+    """Count the days between two dates written as YYYY-MM-DD."""
+    try:
+        start = date.fromisoformat(start_date)
+        end = date.fromisoformat(end_date)
+    except ValueError as exc:
+        return f"Could not read those dates, use YYYY-MM-DD: {exc}"
+
+    delta = (end - start).days
+    direction = "after" if delta >= 0 else "before"
+    return (
+        f"{end.isoformat()} is {abs(delta)} days {direction} {start.isoformat()}."
+    )
+
+
+@tool
 def calculate(expression: str) -> str:
     """Calculate a basic arithmetic expression."""
     return calculate_safely(expression)
@@ -100,7 +117,7 @@ def build_graph():
 
     model_name = os.getenv("OPENAI_MODEL", DEFAULT_MODEL)
     model = ChatOpenAI(model=model_name, temperature=0)
-    tools = [serper_web_search, get_system_datetime, calculate]
+    tools = [serper_web_search, get_system_datetime, days_between, calculate]
     return create_react_agent(model, tools=tools, prompt=SYSTEM_PROMPT)
 
 

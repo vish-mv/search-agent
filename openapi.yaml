@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: Simple LangGraph Agent
-  version: 0.1.0
-  description: OpenAI-powered LangGraph agent API with web search, datetime, and calculator tools.
+  version: 0.2.0
+  description: OpenAI-powered LangGraph agent API with web search, datetime, days-between, and calculator tools.
 servers:
   - url: /
 paths:
@@ -19,10 +19,14 @@ paths:
                 type: object
                 required:
                   - status
+                  - version
                 properties:
                   status:
                     type: string
                     example: ok
+                  version:
+                    type: string
+                    example: 0.2.0
   /test:
     get:
       summary: Test endpoint

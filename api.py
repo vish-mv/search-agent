@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field
 from agent import run_agent
 
 
-app = FastAPI(title="Simple LangGraph Agent")
+AGENT_VERSION = "0.2.0"
+
+app = FastAPI(title="Simple LangGraph Agent", version=AGENT_VERSION)
 
 
 class AgentRequest(BaseModel):
@@ -19,7 +21,7 @@ class AgentResponse(BaseModel):
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "version": AGENT_VERSION}
 
 @app.get("/test")
 def test() -> dict[str, str]:
